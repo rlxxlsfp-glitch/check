@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>CHECK</title>
 <style>
+@font-face{font-family:HunPUA;src:url(HUNPUA.woff) format("woff");font-display:swap}
 @font-face{font-family:SDGN;src:url(SDGN-R.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:SDGN;src:url(SDGN-B.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:SDGN;src:url(SDGN-EB.woff) format("woff");font-weight:800;font-display:swap}
@@ -25,7 +26,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.3);
 }}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--ink);font-family:SDGN,"Apple SD Gothic Neo",system-ui,sans-serif;font-weight:400;letter-spacing:-.2px;word-break:keep-all}
+html,body{background:var(--bg);color:var(--ink);font-family:SDGN,HunPUA,"Apple SD Gothic Neo",system-ui,sans-serif;font-weight:400;letter-spacing:-.2px;word-break:keep-all}
 body{min-height:100dvh}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:inherit}
@@ -115,6 +116,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
 .tab{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:700;transition:background var(--t),color var(--t),border-color var(--t)}
 .tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs.subj{grid-template-columns:repeat(2,1fr);margin-top:22px}.tabs.subj small{font-size:12px;opacity:.75;margin-left:2px}
 .note{text-align:center;font-size:13.5px;color:var(--sub);margin:4px 0 14px}
 
 /* questions */
@@ -185,6 +187,20 @@ textarea.field{height:auto;min-height:92px;padding:12px 14px;line-height:1.6;res
 .mine{font-size:13px;color:var(--bad);margin-top:6px}
 .first{font-size:12.5px;color:var(--sub);margin:0 0 8px}.first b{color:var(--bad);font-weight:800}
 .legend{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.scard{padding:6px 18px 16px;margin-top:28px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.88em;line-height:1.25}.fr>span:first-child{border-bottom:1.2px solid currentColor;padding:0 3px}.fr>span:last-child{padding:0 3px}
+.iso{display:inline-flex;flex-direction:column;align-items:flex-end;vertical-align:middle;font-size:.68em;line-height:1.05;margin-right:1px}
+.exl sub,.exl sup{font-size:.72em;line-height:0}
+.scard .shd{display:flex;align-items:center;gap:8px;padding:14px 0 8px;border-bottom:1px solid var(--line)}
+.scard .shd .t{flex:1;font-size:14px;font-weight:800;color:var(--acc);line-height:1.4}
+.scard .shd .chip{flex:none}
+.sfoot{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding-top:14px}
+.sfoot .cnt{margin-right:auto;font-size:13.5px;color:var(--sub)}
+.sfoot .cnt b{color:var(--tx)}
+.sfoot .btn{height:40px;padding:0 16px;font-size:14px}
+.sfoot .linkbtn{margin:0}
+.slock{display:flex;align-items:center;gap:10px;padding:16px 18px;color:var(--sub);font-size:14px}
+.slock .i{width:18px;height:18px;flex:none}
 .linkbtn{margin-top:14px;font-size:13.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:6px}
 .lock{padding:46px 24px;text-align:center}
 .lock svg.i{width:34px;height:34px;color:var(--faint);margin-bottom:12px}
@@ -222,7 +238,7 @@ textarea.field{height:auto;min-height:92px;padding:12px 14px;line-height:1.6;res
 @media (prefers-color-scheme:dark){.bogi{border-color:#2D4A6E}}
 .bogi .lab{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--card);padding:0 10px;font-size:12.5px;font-weight:800;color:var(--acc)}
 .bogi div{font-size:14.5px;line-height:1.7;padding-left:1.4em;text-indent:-1.4em}
-.chs{margin-top:12px;display:grid;gap:6px 12px}
+.chs{margin-top:12px;display:grid;gap:6px 12px;grid-template-columns:minmax(0,1fr);min-width:0}
 .chs.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .chs div{font-size:14.5px;line-height:1.6;padding-left:1.5em;text-indent:-1.5em}
 .chs b{color:var(--acc);font-weight:800;margin-right:4px}
@@ -240,7 +256,7 @@ textarea.field{height:auto;min-height:92px;padding:12px 14px;line-height:1.6;res
 .page .no{font-size:13px}
 .page .bogi{margin-top:10px;padding:12px 9px 6px}.page .bogi div,.page .chs div,.page .pre{font-size:12px;line-height:1.55}
 .page .pre{padding:8px 9px;margin-top:8px}.page .ptab{font-size:11px;margin-top:8px}.page .ptab td{padding:4px 5px}
-.page .chs{margin-top:8px;gap:3px 8px}.page .chs div{white-space:nowrap;text-indent:0;padding-left:0}.page .qfig{margin:8px auto 4px}
+.page .chs{margin-top:8px;gap:3px 8px}.page .chs div{padding-left:1.3em;text-indent:-1.3em}.page .chs.g3 div{white-space:nowrap}@media(max-width:600px){.page .chs.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}.page .qfig{margin:8px auto 4px}
 .page .unit{column-span:all}
 .wrap.wide{max-width:1040px}
 .page .pf{text-align:center;font-size:13px;color:var(--sub);border-top:1px solid var(--line2);padding-top:10px;margin-top:6px}
@@ -346,6 +362,9 @@ function status(q,S){
 }
 function summary(set){
   const S=st(set.id), c={ok:0,ok2:0,bad:0,pend:0,again:0};
+  if(set.sections){ let total=0, done=0; const ks=secKeys(set);
+    ks.forEach(k=>{ const T=secSt(S,k); if(!T.phase) return; done++; secQs(set,k).forEach(q=>{ total++; c[status(q,withPh(S,T.phase))]++; }); });
+    return {...c,total,score:total?Math.round(c.ok/total*100):0,secDone:done,secAll:ks.length,secFin:ks.every(k=>secSt(S,k).phase==='done')}; }
   set.q.forEach(q=>c[status(q,S)]++);
   return {...c, total:set.q.length, score:Math.round(c.ok/set.q.length*100)};
 }
@@ -385,6 +404,7 @@ async function login(){
 
 /* ---------- 화면 ---------- */
 let view={name:'home'};
+let homeSubj=(()=>{try{return localStorage.getItem('check.subj')||'sci'}catch(e){return 'sci'}})();
 function go(v,push=true){ view=v; view.anim=true; if(push && v.name==='set') history.pushState({set:v.id},''); render(); window.scrollTo({top:0}); }
 function render(){
   const app=$('#app'); app.classList.toggle('wide', view.name==='set' && view.tab==='prob' && !!(curSet()||{}).probKey); $('.bar')&&$('.bar').remove();
@@ -398,9 +418,16 @@ function home(){
   else if(fbReady) sync=`<div class="syncbar"><span class="dot"></span><b>동기화 꺼짐</b><span class="muted">· 로그인하면 기록이 같이 맞춰져요${syncMsg?' · '+syncMsg:''}</span></div>`;
   else sync=`<div class="syncbar"><span class="dot"></span><b>이 기기에만 저장</b><span class="muted">· 동기화 설정 전</span></div>`;
   const todo=[], done=[];
-  SETS.forEach(s=>{ (st(s.id).submitted?done:todo).push(s); });
+  const KO=['hun','lit','b1-1','b1-2','b1-3','b2-1','b2-2','final-3','final-4','final-5'];
+  const subj=s=>KO.includes(s.id)?'ko':'sci';
+  SETS.filter(s=>subj(s)===homeSubj).forEach(s=>{ (s.sections?summary(s).secFin:st(s.id).submitted)?done.push(s):todo.push(s); });
+  const cnt=k=>SETS.filter(s=>subj(s)===k).length;
   const card=(s,i)=>{
     const S=st(s.id), sm=summary(s);
+    if(s.sections){ const n=s.q.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
+      const rt=sm.secDone?`<div class="score-s">${sm.score}점</div><div style="margin-top:6px"><span class="chip ${sm.secFin?'':'acc'}">작품 ${sm.secDone}/${sm.secAll}</span></div>`:n?`<span class="chip acc">푸는 중</span>`:`<span class="chip">안 품</span>`;
+      const sub=sm.secDone?`채점한 ${sm.total}문항 중 ${sm.ok}개 맞음`:`${s.pages} · ${s.q.length}문항`;
+      return `<button class="card set" data-open="${s.id}"><div class="meta"><div class="bk">${esc(s.book)}</div><div class="tt">${esc(s.title)}</div><div class="sb">${sub}</div></div><div class="rt">${rt}</div></button>`; }
     const started=!S.submitted && Object.keys(S.answers).length>0;
     const rt = S.submitted ? `<div class="score-s">${sm.score}점</div>${S.phase==='retry'?`<div style="margin-top:6px"><span class="chip re">다시 풀기 ${sm.again}</span></div>`:sm.pend?`<div style="margin-top:6px"><span class="chip acc">자기 채점 ${sm.pend}</span></div>`:''}`
       : started ? `<span class="chip acc">푸는 중</span>` : `<span class="chip">안 품</span>`;
@@ -414,6 +441,7 @@ function home(){
     ${sync}
     ${ddayCard()}
     ${mealCard()}
+    <div class="tabs subj"><button class="tab ${homeSubj==='sci'?'on':''}" data-subj="sci">과학 <small>${cnt('sci')}</small></button><button class="tab ${homeSubj==='ko'?'on':''}" data-subj="ko">국어 <small>${cnt('ko')}</small></button></div>
     ${todo.length?`<div class="sec">풀 세트 ${todo.length}개</div>${todo.map(s=>card(s,i++)).join('')}`:''}
     ${done.length?`<div class="sec">채점한 세트 ${done.length}개</div>${done.map(s=>card(s,i++)).join('')}`:''}
   </div>`;
@@ -454,6 +482,7 @@ function setScreen(){
   const T=(k,icn,l)=>`<button class="tab ${tab===k?'on':''}" data-tab="${k}">${ic(icn)}${l}</button>`;
   let body='';
   if(tab==='prob') body='<div id="probs"></div>';
+  else if(s.sections) body = tab==='mine' ? secView(s,S) : expSecView(s,S);
   else if(tab==='mine') body = S.phase==='done' ? resultView(s,S) : S.phase==='retry' ? retryView(s,S) : solveView(s,S);
   else body = S.phase==='done' ? expView(s,S) : S.phase==='retry'
     ? `<div class="card lock">${ic('lock')}<p>틀린 문제를 한 번 더 풀면 해설이 열려요.</p><button class="btn pri" data-tab="mine">${ic('redo')}다시 풀러 가기</button></div>`
@@ -505,14 +534,19 @@ function inputHTML(q,k,v,lock,gr,mode){
 function modelHTML(q){
   return (q.exp||[]).map(([l,t])=>{
     if(l==='EX') return `<div class="exl"><span class="chip acc" style="height:22px;font-size:11.5px">예시 답안</span><span>${fmtText(t)}</span></div>`;
+    if(l==='출제의도') return `<div class="exl"><span class="chip acc" style="height:22px;font-size:11.5px;flex:none">출제의도</span><span>${fmtText(t)}</span></div>`;
+    if(!l && /^(오답풀이|오답 피하기)$/.test(t)) return `<div class="exl" style="margin-top:10px"><b style="color:var(--bad)">${t}</b></div>`;
     const sub=l.startsWith('  ');
     return `<div class="exl ${sub?'sub':''}">${l.trim()?`<b>${esc(l.trim())}</b>`:''}<span>${fmtText(t)}</span></div>`;
   }).join('');
 }
-function fmtText(t){ return esc(t).replace('@GRAPH@', GRAPH); }
+function fmtText(t){ return esc(t).replace('@GRAPH@', GRAPH)
+  .replace(/\[\[([^~\]]+)~([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>')
+  .replace(/§(\d+),(\d+)§/g,'<span class="iso"><span>$1</span><span>$2</span></span>')
+  .replace(/_\{([^}]+)\}/g,'<sub>$1</sub>').replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>'); }
 const secHead=(s,q)=> s.sections&&s.sections[q.n] ? `<div class="qsec">${esc(s.sections[q.n])}</div>` : '';
 function solveView(s,S){
-  const rows=s.q.map((q,i)=>{ const k=kindOf(q); return secHead(s,q)+`<div class="q ${i<14?'rise':''}" style="animation-delay:${i*25}ms"><div class="qn">${q.n}</div><div class="qb">${inputHTML(q,k,S.answers[q.n],false)}</div></div>`; }).join('');
+  const rows=s.q.map((q,i)=>{ const k=kindOf(q); return secHead(s,q)+`<div class="q ${i<14?'rise':''}" style="animation-delay:${i*25}ms"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,k,S.answers[q.n],false)}</div></div>`; }).join('');
   return `<div class="card qs">${rows}</div>`;
 }
 function solveBar(s,S){
@@ -521,11 +555,19 @@ function solveBar(s,S){
   const n=s.q.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
   return `<div class="bar"><div class="in"><div class="cnt"><b>${n}</b> / ${s.q.length} 입력</div><button class="btn pri" data-act="submit">${ic('check')}제출하고 채점</button></div></div>`;
 }
+const secAt=(s,n)=>{ if(!s.sections) return ''; let t=''; for(const k in s.sections) if(+k<=n) t=k; return t; };
+const secKeys=s=>Object.keys(s.sections).map(Number).sort((a,b)=>a-b);
+const secQs=(s,k)=>{ const ks=secKeys(s), i=ks.indexOf(+k), e=i<ks.length-1?ks[i+1]:Infinity; return s.q.filter(q=>q.n>=+k&&q.n<e); };
+const secSt=(S,k)=>{ S.sec=S.sec||{}; return S.sec[k]||{phase:null,wrong1:[]}; };
+const secOfQ=(s,n)=>secAt(s,n);
+const withPh=(S,ph)=>Object.assign({},S,{phase:ph});
+function secSummary(s,S,k){ const T=secSt(S,k), c={ok:0,ok2:0,bad:0,pend:0,again:0}, Q=secQs(s,k); Q.forEach(q=>c[status(q,withPh(S,T.phase))]++); return {...c,total:Q.length}; }
 const retryList=(s,S)=>s.q.filter(q=>S.wrong1.includes(q.n));
 function retryView(s,S){
   const sm=summary(s), L=retryList(s,S);
-  const rows=L.map(q=>{ const k=kindOf(q);
-    return secHead(s,q)+`<div class="q"><div class="qn" style="color:var(--re)">${q.n}</div><div class="qb"><div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b></div>${inputHTML(q,k,S.answers2[q.n],false)}</div></div>`; }).join('');
+  let lastSec='';
+  const rows=L.map(q=>{ const k=kindOf(q), sc=secAt(s,q.n), hd=sc&&sc!==lastSec?`<div class="qsec">${esc(s.sections[sc])}</div>`:''; lastSec=sc;
+    return hd+`<div class="q"><div class="qn" style="color:var(--re)">${q.l||q.n}</div><div class="qb"><div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b></div>${inputHTML(q,k,S.answers2[q.n],false)}</div></div>`; }).join('');
   return `<div class="card result"><div class="big">${sm.score}<small>점</small></div>
     <div class="sb">${sm.total}문항 중 ${sm.ok}개 맞음</div>
     <span class="chip re">틀린 ${L.length}문항, 한 번 더 풀 수 있어요</span>
@@ -548,12 +590,60 @@ function resultView(s,S){
       body=`<div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b>${tried?'':' · 다시 안 풂'}</div>`+inputHTML(q,k,v,true,stt==='ok2',stt);
     }
     const col = stt==='bad'?'var(--bad)':stt==='ok2'?'var(--re)':'inherit';
-    return secHead(s,q)+`<div class="q"><div class="qn" style="color:${col}">${q.n}</div><div class="qb">${body}${extra}</div></div>`; }).join('');
+    return secHead(s,q)+`<div class="q"><div class="qn" style="color:${col}">${q.l||q.n}</div><div class="qb">${body}${extra}</div></div>`; }).join('');
   return `<div class="card result"><div class="big">${sm.score}<small>점</small></div>
     <div class="sb">${sm.total}문항 중 ${sm.ok}개 맞음${sm.ok2?` · 다시 풀어서 ${sm.ok2}개 더 맞음`:''}</div>
     <div class="legend"><span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}</div>
     <div class="btns"><button class="btn pri" data-tab="exp">${ic('checkc')}정답과 해설 보기</button><button class="btn sec2" data-act="retry">${ic('redo')}처음부터 다시</button></div></div>
     <div class="card qs">${rows}</div>`;
+}
+function secView(s,S){
+  const sm=summary(s), ks=secKeys(s);
+  const top=`<div class="card result"><div class="big">${sm.total?sm.score:'-'}<small>${sm.total?'점':''}</small></div>
+    <div class="sb">채점한 작품 ${sm.secDone} / ${sm.secAll}${sm.total?` · ${sm.total}문항 중 ${sm.ok}개 맞음`:''}</div>
+    ${sm.total?`<div class="legend"><span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.again?`<span class="chip re">다시 풀기 ${sm.again}</span>`:''}${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}</div>`:''}
+    <div class="sb" style="margin-top:10px;font-size:13.5px">작품 하나를 다 풀면 그 작품만 채점할 수 있어요.</div>
+    ${sm.secDone?`<div><button class="linkbtn" data-act="retry">전체 처음부터 다시</button></div>`:''}</div>`;
+  return top+ks.map(k=>{
+    const T=secSt(S,k), Q=secQs(s,k), SS=withPh(S,T.phase); let chip='', rows='', foot='';
+    if(!T.phase){
+      const n=Q.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
+      chip=n?'<span class="chip acc">푸는 중</span>':'<span class="chip">안 품</span>';
+      rows=Q.map(q=>`<div class="q"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,kindOf(q),S.answers[q.n],false)}</div></div>`).join('');
+      foot=`<div class="cnt" data-secnt="${k}"><b>${n}</b> / ${Q.length} 입력</div><button class="btn pri" data-gsec="${k}">${ic('check')}이 작품 채점</button>`;
+    } else if(T.phase==='retry'){
+      const L=Q.filter(q=>T.wrong1.includes(q.n)), n=L.filter(q=>answered(kindOf(q),S.answers2[q.n])).length;
+      chip=`<span class="chip re">다시 풀기 ${L.length}</span>`;
+      rows=Q.map(q=>{ const k2=kindOf(q);
+        if(!T.wrong1.includes(q.n)) return k2.t==='self'
+          ? `<div class="q"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,k2,S.answers[q.n],true,null)}<div class="first">서술형 · 다시 풀기가 끝나면 직접 채점해요</div></div></div>`
+          : `<div class="q"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,k2,S.answers[q.n],true,true)}</div></div>`;
+        return `<div class="q"><div class="qn" style="color:var(--re)">${q.l||q.n}</div><div class="qb"><div class="first">1차 답 <b>${esc(userAnsText(k2,S.answers[q.n]))}</b></div>${inputHTML(q,k2,S.answers2[q.n],false)}</div></div>`; }).join('');
+      foot=`<div class="cnt" data-secnt="${k}"><b>${n}</b> / ${L.length} 입력</div><button class="linkbtn" data-skipsec="${k}">정답 보기</button><button class="btn pri" data-g2sec="${k}">${ic('check')}다시 제출</button>`;
+    } else {
+      const c=secSummary(s,S,k);
+      chip=`<span class="chip ${c.bad?'bad':'ok'}">${c.ok}/${c.total} 맞음</span>`;
+      rows=Q.map(q=>resultRow(q,SS)).join('');
+      foot=`<button class="btn sec2" data-exsec="${k}">${ic('checkc')}해설 보기</button><button class="btn sec2" data-resetsec="${k}">${ic('redo')}이 작품 다시 풀기</button>`;
+    }
+    return `<div class="card qs scard" id="sec-${k}"><div class="shd"><div class="t">${esc(s.sections[k])}</div>${chip}</div>${rows}<div class="sfoot">${foot}</div></div>`;
+  }).join('');
+}
+function resultRow(q,S){
+  const k=kindOf(q), stt=status(q,S); let body='', extra='';
+  if(k.t==='self'){
+    body=inputHTML(q,k,S.answers[q.n],true,null);
+    extra = `<div class="model"><div class="mh">예시 답안</div>${modelHTML(q)}</div>
+    <div class="selfrow"><span>예시 답안과 비교해 직접 채점</span>
+    <button class="sbtn ok ${S.self[q.n]===true?'on':''}" data-self="${q.n}" data-v="1">${ic('check')}맞음</button>
+    <button class="sbtn no ${S.self[q.n]===false?'on':''}" data-self="${q.n}" data-v="0">${ic('x')}틀림</button></div>`;
+  } else if(stt==='ok') body=inputHTML(q,k,S.answers[q.n],true,true);
+  else {
+    const tried=answered(k,S.answers2[q.n]), v=tried?S.answers2[q.n]:S.answers[q.n];
+    body=`<div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b>${tried?'':' · 다시 안 풂'}</div>`+inputHTML(q,k,v,true,stt==='ok2',stt);
+  }
+  const col = stt==='bad'?'var(--bad)':stt==='ok2'?'var(--re)':'inherit';
+  return `<div class="q"><div class="qn" style="color:${col}">${q.l||q.n}</div><div class="qb">${body}${extra}</div></div>`;
 }
 function userAnsText(k,v){
   if(!answered(k,v)) return '안 씀';
@@ -562,13 +652,28 @@ function userAnsText(k,v){
   if(k.t==='blanks') return k.parts.map(([l],i)=>`${l} ${(v||[])[i]||'-'}`).join(' ');
   return v;
 }
+function expCard(q,S){
+    const k=kindOf(q), stt=status(q,S);
+    const chip = {ok:'<span class="chip ok">맞음</span>',ok2:'<span class="chip re">다시 맞음</span>',bad:'<span class="chip bad">틀림</span>',pend:'<span class="chip acc">자기 채점 전</span>'}[stt];
+    const mine = k.t==='self'||stt==='ok' ? '' : `<div class="mine" style="color:${stt==='ok2'?'var(--re)':'var(--bad)'}">1차 답: ${esc(userAnsText(k,S.answers[q.n]))}${answered(k,S.answers2[q.n])?` · 2차 답: ${esc(userAnsText(k,S.answers2[q.n]))}`:''}</div>`;
+    return `<div class="card ex ${stt==='bad'?'bad':stt==='ok2'?'re':''}"><div class="exh"><span class="n">${q.l||q.n}.</span>${k.t==='self'?'<span class="chip acc">서술형</span>':`<span style="font-size:13px;color:var(--sub);font-weight:700">[정답]</span><span class="a">${esc(q.a)}</span>`}${chip}</div>
+      ${mine}
+      ${q.exp?`<div style="margin-top:8px">${k.t==='self'?'':'<span style="font-size:13px;color:var(--sub);font-weight:700">[해설]</span>'}${modelHTML(q)}</div>`:''}</div>`;
+}
+function expSecView(s,S){
+  return `<div class="note">채점한 작품만 해설이 열려요. 다시 맞은 문제는 주황, 틀린 문제는 빨강이에요.</div>`+secKeys(s).map(k=>{
+    const T=secSt(S,k);
+    return `<div class="sec" id="exsec-${k}">${esc(s.sections[k])}</div>`+(T.phase==='done' ? secQs(s,k).map(q=>expCard(q,withPh(S,'done'))).join('')
+      : `<div class="card slock">${ic('lock')}${T.phase==='retry'?'틀린 문제를 한 번 더 풀면 해설이 열려요.':'이 작품을 채점하면 해설이 열려요.'}</div>`);
+  }).join('');
+}
 function expView(s,S){
   const sm=summary(s);
   return `<div class="note">내 점수 ${sm.score}점 · 다시 맞은 문제는 주황, 틀린 문제는 빨강이에요.</div>` + s.q.map(q=>{
     const k=kindOf(q), stt=status(q,S);
     const chip = {ok:'<span class="chip ok">맞음</span>',ok2:'<span class="chip re">다시 맞음</span>',bad:'<span class="chip bad">틀림</span>',pend:'<span class="chip acc">자기 채점 전</span>'}[stt];
     const mine = k.t==='self'||stt==='ok' ? '' : `<div class="mine" style="color:${stt==='ok2'?'var(--re)':'var(--bad)'}">1차 답: ${esc(userAnsText(k,S.answers[q.n]))}${answered(k,S.answers2[q.n])?` · 2차 답: ${esc(userAnsText(k,S.answers2[q.n]))}`:''}</div>`;
-    return (s.sections&&s.sections[q.n]?`<div class="sec">${esc(s.sections[q.n])}</div>`:'')+`<div class="card ex ${stt==='bad'?'bad':stt==='ok2'?'re':''}"><div class="exh"><span class="n">${q.n}.</span>${k.t==='self'?'<span class="chip acc">서술형</span>':`<span style="font-size:13px;color:var(--sub);font-weight:700">[정답]</span><span class="a">${esc(q.a)}</span>`}${chip}</div>
+    return (s.sections&&s.sections[q.n]?`<div class="sec">${esc(s.sections[q.n])}</div>`:'')+`<div class="card ex ${stt==='bad'?'bad':stt==='ok2'?'re':''}"><div class="exh"><span class="n">${q.l||q.n}.</span>${k.t==='self'?'<span class="chip acc">서술형</span>':`<span style="font-size:13px;color:var(--sub);font-weight:700">[정답]</span><span class="a">${esc(q.a)}</span>`}${chip}</div>
       ${mine}
       ${q.exp?`<div style="margin-top:8px">${k.t==='self'?'':'<span style="font-size:13px;color:var(--sub);font-weight:700">[해설]</span>'}${modelHTML(q)}</div>`:''}</div>`;
   }).join('');
@@ -605,18 +710,42 @@ function bind(){
   const act=(n,f)=>app.querySelectorAll(`[data-act="${n}"]`).forEach(b=>b.onclick=f);
   act('home',()=>{ if(history.state&&history.state.set) history.back(); else go({name:'home'},false); });
   act('login',login);
+  app.querySelectorAll('[data-subj]').forEach(b=>b.onclick=()=>{ homeSubj=b.dataset.subj; try{localStorage.setItem('check.subj',homeSubj)}catch(e){} const y=window.scrollY; render(); window.scrollTo({top:y}); });
   act('logout',()=>confirmSheet('로그아웃할까요?','이 기기에 저장된 기록은 그대로 남아요.','로그아웃',()=>fb.auth.signOut()));
   app.querySelectorAll('[data-meal]').forEach(b=>b.onclick=()=>{ mealIdx=Math.max(0,Math.min(MDAYS.length-1,mealIdx+ +b.dataset.meal)); $('#mealbody').innerHTML=mealBody();
     const [p,n]=app.querySelectorAll('[data-meal]'); p.disabled=mealIdx<=0; n.disabled=mealIdx>=MDAYS.length-1; });
   if(view.name!=='set') return;
   const s=curSet(), S=st(s.id);
   if((view.tab||'mine')==='prob') probView();
-  if((view.tab||'mine')==='mine' && S.phase!=='done'){ document.body.insertAdjacentHTML('beforeend', solveBar(s,S)); const b1=$('.bar [data-act="submit"]'), b2=$('.bar [data-act="submit2"]'); if(b1) b1.onclick=()=>submit(s); if(b2) b2.onclick=()=>submit2(s); }
+  if((view.tab||'mine')==='mine' && S.phase!=='done' && !s.sections){ document.body.insertAdjacentHTML('beforeend', solveBar(s,S)); const b1=$('.bar [data-act="submit"]'), b2=$('.bar [data-act="submit2"]'); if(b1) b1.onclick=()=>submit(s); if(b2) b2.onclick=()=>submit2(s); }
   act('retry',()=>confirmSheet('처음부터 다시 풀까요?','지금 입력한 답과 점수가 지워지고 처음부터 다시 풀어요.','다시 풀기',()=>{ store.sets[s.id]=blank(); save(s.id); render(); window.scrollTo({top:0}); }));
   act('skip',()=>confirmSheet('다시 안 풀고 정답을 볼까요?','남은 문제는 틀린 것으로 처리돼요.','정답 보기',()=>{ S.phase='done'; save(s.id); render(); window.scrollTo({top:0}); }));
   const A = S.phase==='retry' ? S.answers2 : S.answers;
+  if(s.sections){
+    const keep=k=>{ render(); const el=document.getElementById('sec-'+k); if(el) window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-12}); };
+    const setT=(k,T)=>{ S.sec=S.sec||{}; S.sec[k]=T; S.submitted=Object.keys(S.sec).length>0; S.submittedAt=Date.now(); save(s.id); };
+    app.querySelectorAll('[data-gsec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.gsec, Q=secQs(s,k);
+      const left=Q.filter(q=>{ const kk=kindOf(q); return kk.t!=='self' && !answered(kk,S.answers[q.n]); }).length;
+      const doit=()=>{ Q.forEach(q=>delete S.answers2[q.n]);
+        const w=Q.filter(q=>{ const kk=kindOf(q); return kk.t!=='self' && !grade(q,kk,S.answers[q.n],S); }).map(q=>q.n);
+        setT(k,{phase:w.length?'retry':'done',wrong1:w,at:Date.now()}); keep(k); };
+      if(left) confirmSheet(`아직 ${left}문항이 비어 있어요`,'빈 문항은 틀린 것으로 채점돼요. 그래도 채점할까요?','채점하기',doit); else doit(); });
+    app.querySelectorAll('[data-g2sec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.g2sec, T=secSt(S,k);
+      const left=secQs(s,k).filter(q=>T.wrong1.includes(q.n)&&!answered(kindOf(q),S.answers2[q.n])).length;
+      const doit=()=>{ setT(k,{...T,phase:'done'}); keep(k); };
+      if(left) confirmSheet(`아직 ${left}문항을 안 풀었어요`,'안 푼 문항은 틀린 것으로 처리돼요. 그래도 제출할까요?','제출하기',doit); else doit(); });
+    app.querySelectorAll('[data-skipsec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.skipsec;
+      confirmSheet('다시 안 풀고 정답을 볼까요?','남은 문제는 틀린 것으로 처리돼요.','정답 보기',()=>{ setT(k,{...secSt(S,k),phase:'done'}); keep(k); }); });
+    app.querySelectorAll('[data-resetsec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.resetsec;
+      confirmSheet('이 작품을 다시 풀까요?','이 작품에 입력한 답과 점수가 지워져요.','다시 풀기',()=>{ secQs(s,k).forEach(q=>{ delete S.answers[q.n]; delete S.answers2[q.n]; delete S.self[q.n]; }); delete S.sec[k]; setT(k,undefined); delete S.sec[k]; S.submitted=Object.keys(S.sec).length>0; save(s.id); keep(k); }); });
+    app.querySelectorAll('[data-exsec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.exsec; view.tab='exp'; render(); const el=document.getElementById('exsec-'+k); if(el) window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-12}); });
+  }
+  const ansOf=n=>{ if(!s.sections) return A; return secSt(S,secAt(s,+n)).phase==='retry'?S.answers2:S.answers; };
+  const updCnt=n=>{ if(!s.sections) return updBar(s,S); const k=secAt(s,+n), T=secSt(S,k), el=app.querySelector(`[data-secnt="${k}"]`); if(!el) return;
+    const Q=T.phase==='retry'?secQs(s,k).filter(q=>T.wrong1.includes(q.n)):secQs(s,k), AA=T.phase==='retry'?S.answers2:S.answers;
+    el.innerHTML=`<b>${Q.filter(q=>answered(kindOf(q),AA[q.n])).length}</b> / ${Q.length} 입력`; };
   app.querySelectorAll('.opt[data-q]:not([disabled])').forEach(b=>b.onclick=()=>{
-    const q=s.q.find(x=>x.n==b.dataset.q), k=kindOf(q), o=b.dataset.o;
+    const q=s.q.find(x=>x.n==b.dataset.q), k=kindOf(q), o=b.dataset.o, A=ansOf(q.n);
     if(b.dataset.ox){ const m=A[q.n]||{}; if(m[b.dataset.ox]===o) delete m[b.dataset.ox]; else m[b.dataset.ox]=o; A[q.n]=m;
       b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel', m[b.dataset.ox]===x.dataset.o)); }
     else {
@@ -628,15 +757,16 @@ function bind(){
       A[q.n]=arr;
       b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel', arr.map(String).includes(String(k.t==='choice'&&typeof k.opts[0]==='number'?+x.dataset.o:x.dataset.o))));
     }
-    save(s.id); updBar(s,S);
+    save(s.id); updCnt(q.n);
   });
   app.querySelectorAll('input.field[data-q],textarea.field[data-q]').forEach(inp=>inp.oninput=()=>{
-    const n=inp.dataset.q;
+    const n=inp.dataset.q, A=ansOf(n);
     if(inp.dataset.bi!==undefined){ const a=(A[n]||[]).slice(); a[+inp.dataset.bi]=inp.value; A[n]=a; }
     else A[n]=inp.value;
-    save(s.id); updBar(s,S);
+    save(s.id); updCnt(n);
   });
   app.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{ const n=b.dataset.self, v=b.dataset.v==='1'; if(S.self[n]===v) delete S.self[n]; else S.self[n]=v; save(s.id);
+    if(s.sections){ const y=window.scrollY; render(); window.scrollTo({top:y}); return; }
     b.parentElement.querySelectorAll('.sbtn').forEach(x=>x.classList.toggle('on', S.self[n]===(x.dataset.v==='1')));
     const sm=summary(s); $('.big').innerHTML=`${sm.score}<small>점</small>`; $('.result .sb').textContent=`${sm.total}문항 중 ${sm.ok}개 맞음${sm.ok2?` · 다시 풀어서 ${sm.ok2}개 더 맞음`:''}`;
     $('.legend').innerHTML=`<span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}`;
