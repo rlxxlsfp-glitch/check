@@ -196,9 +196,10 @@ textarea.field{height:auto;min-height:92px;padding:12px 14px;line-height:1.6;res
 .scard .shd .chip{flex:none}
 .sfoot{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding-top:14px}
 .sfoot .cnt{margin-right:auto;font-size:13.5px;color:var(--sub)}
-.sfoot .cnt b{color:var(--tx)}
+.sfoot .cnt b{color:var(--ink)}
 .sfoot .btn{height:40px;padding:0 16px;font-size:14px}
 .sfoot .linkbtn{margin:0}
+.pdfbtn{display:flex;width:100%;justify-content:center;margin-top:20px;height:52px;text-decoration:none;color:var(--ink)}
 .slock{display:flex;align-items:center;gap:10px;padding:16px 18px;color:var(--sub);font-size:14px}
 .slock .i{width:18px;height:18px;flex:none}
 .linkbtn{margin-top:14px;font-size:13.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:6px}
@@ -665,7 +666,7 @@ function expSecView(s,S){
     const T=secSt(S,k);
     return `<div class="sec" id="exsec-${k}">${esc(s.sections[k])}</div>`+(T.phase==='done' ? secQs(s,k).map(q=>expCard(q,withPh(S,'done'))).join('')
       : `<div class="card slock">${ic('lock')}${T.phase==='retry'?'틀린 문제를 한 번 더 풀면 해설이 열려요.':'이 작품을 채점하면 해설이 열려요.'}</div>`);
-  }).join('');
+  }).join('') + pdfBtn(s, secKeys(s).every(k=>secSt(S,k).phase==='done'));
 }
 function expView(s,S){
   const sm=summary(s);
@@ -676,7 +677,12 @@ function expView(s,S){
     return (s.sections&&s.sections[q.n]?`<div class="sec">${esc(s.sections[q.n])}</div>`:'')+`<div class="card ex ${stt==='bad'?'bad':stt==='ok2'?'re':''}"><div class="exh"><span class="n">${q.l||q.n}.</span>${k.t==='self'?'<span class="chip acc">서술형</span>':`<span style="font-size:13px;color:var(--sub);font-weight:700">[정답]</span><span class="a">${esc(q.a)}</span>`}${chip}</div>
       ${mine}
       ${q.exp?`<div style="margin-top:8px">${k.t==='self'?'':'<span style="font-size:13px;color:var(--sub);font-weight:700">[해설]</span>'}${modelHTML(q)}</div>`:''}</div>`;
-  }).join('');
+  }).join('') + pdfBtn(s,true);
+}
+function pdfBtn(s,open){
+  if(!s.pdf) return '';
+  return open ? `<a class="btn sec2 pdfbtn" href="${s.pdf}" target="_blank" rel="noopener">${ic('doc')}답안지 PDF로 보기</a>`
+              : `<button class="btn sec2 pdfbtn" data-pdf="${s.pdf}">${ic('doc')}답안지 PDF로 보기</button>`;
 }
 const tx=t=>esc(t).replace(/&lt;보기&gt;/g,'〈보기〉');
 function probCard(p){
@@ -706,6 +712,7 @@ function probView(){
 function bind(){
   const app=$('#app');
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go({name:'set',id:b.dataset.open,tab: st(b.dataset.open).submitted?'mine':'mine'}));
+  app.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>confirmSheet('답안지 PDF를 열까요?','아직 채점하지 않은 작품의 정답도 함께 보여요.','열기',()=>window.open(b.dataset.pdf,'_blank','noopener')));
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ view.tab=b.dataset.tab; render(); const t=$('.tabs'); if(t && window.scrollY>t.offsetTop) window.scrollTo({top:t.offsetTop-8}); });
   const act=(n,f)=>app.querySelectorAll(`[data-act="${n}"]`).forEach(b=>b.onclick=f);
   act('home',()=>{ if(history.state&&history.state.set) history.back(); else go({name:'home'},false); });
