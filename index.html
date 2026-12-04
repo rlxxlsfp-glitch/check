@@ -187,6 +187,7 @@ textarea.field{height:auto;min-height:92px;padding:12px 14px;line-height:1.6;res
 .mine{font-size:13px;color:var(--bad);margin-top:6px}
 .first{font-size:12.5px;color:var(--sub);margin:0 0 8px}.first b{color:var(--bad);font-weight:800}
 .legend{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sec.bkh{display:flex;align-items:baseline;gap:8px}.sec.bkh small{font-weight:600;color:var(--sub);font-size:12px}
 .scard{padding:6px 18px 16px;margin-top:28px}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.88em;line-height:1.25}.fr>span:first-child{border-bottom:1.2px solid currentColor;padding:0 3px}.fr>span:last-child{padding:0 3px}
 .iso{display:inline-flex;flex-direction:column;align-items:flex-end;vertical-align:middle;font-size:.68em;line-height:1.05;margin-right:1px}
@@ -202,10 +203,6 @@ textarea.field{height:auto;min-height:92px;padding:12px 14px;line-height:1.6;res
 .pdfbtn{display:flex;width:100%;justify-content:center;margin-top:20px;height:52px;text-decoration:none;color:var(--ink)}
 .slock{display:flex;align-items:center;gap:10px;padding:16px 18px;color:var(--sub);font-size:14px}
 .slock .i{width:18px;height:18px;flex:none}
-.dk{margin-top:10px;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 9px;border-radius:999px;border:1.5px solid var(--line2);background:transparent;color:var(--sub);font-size:13px;font-weight:700;transition:background var(--t),border-color var(--t),color var(--t)}
-.dk svg.i{width:16px;height:16px}
-.dk.on{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-.hid{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--faint);margin-top:8px}.hid svg.i{width:15px;height:15px}
 .linkbtn{margin-top:14px;font-size:13.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:6px}
 .lock{padding:46px 24px;text-align:center}
 .lock>svg.i{width:34px;height:34px;color:var(--faint);margin-bottom:12px}
@@ -304,7 +301,6 @@ const IC = {
   x:'<path d="M18 6L6 18M6 6l12 12"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
-  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6"/><path d="M12 17h.01"/>',
   redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   chev:'<path d="M9 18l6-6-6-6"/>',
   img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
@@ -326,13 +322,11 @@ function kindOf(q){
   if (a==='(가)') return {t:'choice', opts:['(가)','(나)','(다)'], ans:['(가)'], multi:false};
   return {t:'text', ans:a};
 }
-const DK='__모름__';
 const norm = s => String(s||'').replace(/\s+/g,'').replace(/₀/g,'0').toLowerCase();
 const normList = s => norm(s).split(/[,，]/).filter(Boolean).sort().join(',');
 
 /* 자동 채점: true / false / null(자기 채점 대기) */
 function grade(q, k, v, st){
-  if (v===DK) return false;
   if (k.t==='self') { const m = st.self[q.n]; return m===undefined ? null : m; }
   if (v===undefined || v===null || v==='' ) return false;
   if (k.t==='choice' || k.t==='set') { const a=[...k.ans].map(String).sort().join(), b=[...(v||[])].map(String).sort().join(); return a===b; }
@@ -342,7 +336,6 @@ function grade(q, k, v, st){
   return false;
 }
 function answered(k, v){
-  if (v===DK) return true;
   if (k.t==='self') return !!(v && String(v).trim());
   if (v===undefined || v===null) return false;
   if (Array.isArray(v)) return k.t==='blanks' ? v.some(x=>x&&x.trim()) : v.length>0;
@@ -364,20 +357,18 @@ function save(id){ const s=st(id); s.updatedAt=Date.now(); try{localStorage.setI
 /* 문항 상태: ok(1차 맞음) / ok2(다시 맞음) / bad(틀림) / pend(자기 채점 전) / again(다시 풀 차례) */
 function status(q,S){
   const k=kindOf(q);
-  if((S.skip||[]).includes(q.n)) return 'skip';
-  if(k.t==='self'){ if(S.answers[q.n]===DK) return 'bad'; const m=S.self[q.n]; return m===undefined?'pend':(m?'ok':'bad'); }
+  if(k.t==='self'){ const m=S.self[q.n]; return m===undefined?'pend':(m?'ok':'bad'); }
   if(grade(q,k,S.answers[q.n],S)) return 'ok';
-  if(S.phase==='retry' && (S.wrong1||[]).includes(q.n)) return 'again';
+  if(S.phase==='retry') return 'again';
   return answered(k,S.answers2[q.n]) && grade(q,k,S.answers2[q.n],S) ? 'ok2' : 'bad';
 }
 function summary(set){
-  const S=st(set.id), c={ok:0,ok2:0,bad:0,pend:0,again:0,skip:0};
+  const S=st(set.id), c={ok:0,ok2:0,bad:0,pend:0,again:0};
   if(set.sections){ let total=0, done=0; const ks=secKeys(set);
-    ks.forEach(k=>{ const T=secSt(S,k); if(!T.phase) return; done++; secQs(set,k).forEach(q=>{ const x=status(q,withT(S,T)); c[x]++; if(x!=='skip') total++; }); });
+    ks.forEach(k=>{ const T=secSt(S,k); if(!T.phase) return; done++; secQs(set,k).forEach(q=>{ total++; c[status(q,withPh(S,T.phase))]++; }); });
     return {...c,total,score:total?Math.round(c.ok/total*100):0,secDone:done,secAll:ks.length,secFin:ks.every(k=>secSt(S,k).phase==='done')}; }
   set.q.forEach(q=>c[status(q,S)]++);
-  const total=set.q.length-c.skip;
-  return {...c, total, score:total?Math.round(c.ok/total*100):0};
+  return {...c, total:set.q.length, score:Math.round(c.ok/set.q.length*100)};
 }
 
 /* ---------- Firebase 동기화 ---------- */
@@ -423,6 +414,8 @@ function render(){
   else app.innerHTML=setScreen();
   bind();
 }
+const bookOf=s=>String(s.book).split(' · ')[0];
+const bkSub=s=>{ const r=String(s.book).split(' · ').slice(1).join(' · '); return r?`<div class="bk">${esc(r)}</div>`:''; };
 function home(){
   let sync;
   if(fbReady && user) sync=`<div class="syncbar on"><span class="dot on"></span><b>동기화 켜짐</b><span class="muted">· 폰·태블릿 기록이 같이 맞춰져요${syncMsg?' · '+syncMsg:''}</span></div>`;
@@ -438,14 +431,16 @@ function home(){
     if(s.sections){ const n=s.q.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
       const rt=sm.secDone?`<div class="score-s">${sm.score}점</div><div style="margin-top:6px"><span class="chip ${sm.secFin?'':'acc'}">작품 ${sm.secDone}/${sm.secAll}</span></div>`:n?`<span class="chip acc">푸는 중</span>`:`<span class="chip">안 품</span>`;
       const sub=sm.secDone?`채점한 ${sm.total}문항 중 ${sm.ok}개 맞음`:`${s.pages} · ${s.q.length}문항`;
-      return `<button class="card set" data-open="${s.id}"><div class="meta"><div class="bk">${esc(s.book)}</div><div class="tt">${esc(s.title)}</div><div class="sb">${sub}</div></div><div class="rt">${rt}</div></button>`; }
+      return `<button class="card set" data-open="${s.id}"><div class="meta">${bkSub(s)}<div class="tt">${esc(s.title)}</div><div class="sb">${sub}</div></div><div class="rt">${rt}</div></button>`; }
     const started=!S.submitted && Object.keys(S.answers).length>0;
     const rt = S.submitted ? `<div class="score-s">${sm.score}점</div>${S.phase==='retry'?`<div style="margin-top:6px"><span class="chip re">다시 풀기 ${sm.again}</span></div>`:sm.pend?`<div style="margin-top:6px"><span class="chip acc">자기 채점 ${sm.pend}</span></div>`:''}`
       : started ? `<span class="chip acc">푸는 중</span>` : `<span class="chip">안 품</span>`;
     const sub = S.submitted ? `${sm.ok}/${sm.total} 맞음${sm.ok2?` · 다시 맞음 ${sm.ok2}`:''} · ${fmt(S.submittedAt)} 제출` : `${s.pages} · ${s.range?s.range+' · ':''}${s.q.length}문항`;
-    return `<button class="card set rise" style="animation-delay:${Math.min(i,10)*40+120}ms" data-open="${s.id}"><div class="meta"><div class="bk">${esc(s.book)}</div><div class="tt">${esc(s.title)}</div><div class="sb">${sub}</div></div><div class="rt">${rt}</div></button>`;
+    return `<button class="card set rise" style="animation-delay:${Math.min(i,10)*40+120}ms" data-open="${s.id}"><div class="meta">${bkSub(s)}<div class="tt">${esc(s.title)}</div><div class="sb">${sub}</div></div><div class="rt">${rt}</div></button>`;
   };
   let i=0;
+  const groups=[]; SETS.filter(s=>subj(s)===homeSubj).forEach(s=>{ const k=bookOf(s); let g=groups.find(x=>x.k===k); if(!g) groups.push(g={k,list:[]}); g.list.push(s); });
+  const isDone=s=>s.sections?summary(s).secFin:st(s.id).submitted;
   return `<div class="screen">
     <div class="hd"><div><div class="role">학생</div><div class="name">김민서</div></div>
       <div class="pills">${fbReady ? (user? `<button class="pill" data-act="logout">${ic('out')}로그아웃</button>` : `<button class="pill" data-act="login">${ic('user')}로그인</button>`) : ''}</div></div>
@@ -453,8 +448,7 @@ function home(){
     ${ddayCard()}
     ${mealCard()}
     <div class="tabs subj"><button class="tab ${homeSubj==='sci'?'on':''}" data-subj="sci">과학 <small>${cnt('sci')}</small></button><button class="tab ${homeSubj==='ko'?'on':''}" data-subj="ko">국어 <small>${cnt('ko')}</small></button></div>
-    ${todo.length?`<div class="sec">풀 세트 ${todo.length}개</div>${todo.map(s=>card(s,i++)).join('')}`:''}
-    ${done.length?`<div class="sec">채점한 세트 ${done.length}개</div>${done.map(s=>card(s,i++)).join('')}`:''}
+    ${groups.map(g=>`<div class="sec bkh">${esc(g.k)}<small>${g.list.length}세트${g.list.filter(isDone).length?` · 채점 ${g.list.filter(isDone).length}`:''}</small></div>${g.list.map(s=>card(s,i++)).join('')}`).join('')}
   </div>`;
 }
 /* 날짜 */
@@ -494,8 +488,8 @@ function setScreen(){
   let body='';
   if(tab==='prob') body='<div id="probs"></div>';
   else if(s.sections) body = tab==='mine' ? secView(s,S) : expSecView(s,S);
-  else if(tab==='mine') body = S.phase==='done' ? resultView(s,S) : S.phase==='retry' ? retryView(s,S) : S.phase==='more' ? moreView(s,S) : solveView(s,S);
-  else body = S.phase==='done'||S.phase==='more' ? expView(s,S) : S.phase==='retry'
+  else if(tab==='mine') body = S.phase==='done' ? resultView(s,S) : S.phase==='retry' ? retryView(s,S) : solveView(s,S);
+  else body = S.phase==='done' ? expView(s,S) : S.phase==='retry'
     ? `<div class="card lock">${ic('lock')}<p>틀린 문제를 한 번 더 풀면 해설이 열려요.</p><button class="btn pri" data-tab="mine">${ic('redo')}다시 풀러 가기</button></div>`
     : `<div class="card lock">${ic('lock')}<p>해설은 채점한 뒤에 열려요.<br>먼저 내 답을 입력하고 제출해 주세요.</p><button class="btn pri" data-tab="mine">${ic('pen')}답 입력하러 가기</button></div>`;
   const anim=view.anim; view.anim=false;
@@ -508,11 +502,6 @@ function setScreen(){
 
 /* 답 입력 */
 function inputHTML(q,k,v,lock,gr,mode){
-  const isDK=v===DK; if(isDK) v=undefined;
-  const h=inputCore(q,k,v,lock,gr,mode);
-  return lock ? h : h+`<div><button class="dk ${isDK?'on':''}" data-dk="${q.n}">${ic('help')}모름</button></div>`;
-}
-function inputCore(q,k,v,lock,gr,mode){
   const show = lock; // 채점 후 표시
   const R = mode==='ok2' ? 'right2' : 'right';
   if(k.t==='choice'||k.t==='set'){
@@ -566,8 +555,6 @@ function solveView(s,S){
   return `<div class="card qs">${rows}</div>`;
 }
 function solveBar(s,S){
-  if(S.phase==='more'){ const L=moreList(s,S), n=L.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
-    return `<div class="bar"><div class="in"><div class="cnt"><b>${n}</b> / ${L.length} 입력</div><button class="linkbtn" data-act="morecancel" style="margin:0">그만두기</button><button class="btn pri" data-act="submit3">${ic('check')}이어서 채점</button></div></div>`; }
   if(S.phase==='retry'){ const L=retryList(s,S), n=L.filter(q=>answered(kindOf(q),S.answers2[q.n])).length;
     return `<div class="bar"><div class="in"><div class="cnt"><b>${n}</b> / ${L.length} 입력</div><button class="btn pri" data-act="submit2">${ic('check')}다시 제출</button></div></div>`; }
   const n=s.q.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
@@ -579,14 +566,7 @@ const secQs=(s,k)=>{ const ks=secKeys(s), i=ks.indexOf(+k), e=i<ks.length-1?ks[i
 const secSt=(S,k)=>{ S.sec=S.sec||{}; return S.sec[k]||{phase:null,wrong1:[]}; };
 const secOfQ=(s,n)=>secAt(s,n);
 const withPh=(S,ph)=>Object.assign({},S,{phase:ph});
-const withT=(S,T)=>Object.assign({},S,{phase:T.phase,skip:T.skip||[],wrong1:T.wrong1||[]});
-function secSummary(s,S,k){ const T=secSt(S,k), c={ok:0,ok2:0,bad:0,pend:0,again:0,skip:0}, Q=secQs(s,k); Q.forEach(q=>c[status(q,withT(S,T))]++); return {...c,total:Q.length-c.skip}; }
-const moreList=(s,S)=>s.q.filter(q=>(S.skip||[]).includes(q.n));
-function moreView(s,S){
-  const L=moreList(s,S);
-  const rows=L.map((q,i)=>secHead(s,q)+`<div class="q ${i<14?'rise':''}" style="animation-delay:${i*25}ms"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,kindOf(q),S.answers[q.n],false)}</div></div>`).join('');
-  return `<div class="note">안 푼 ${L.length}문항만 모았어요. 푼 만큼 이어서 채점돼요.</div><div class="card qs">${rows}</div>`;
-}
+function secSummary(s,S,k){ const T=secSt(S,k), c={ok:0,ok2:0,bad:0,pend:0,again:0}, Q=secQs(s,k); Q.forEach(q=>c[status(q,withPh(S,T.phase))]++); return {...c,total:Q.length}; }
 const retryList=(s,S)=>s.q.filter(q=>S.wrong1.includes(q.n));
 function retryView(s,S){
   const sm=summary(s), L=retryList(s,S);
@@ -594,37 +574,31 @@ function retryView(s,S){
   const rows=L.map(q=>{ const k=kindOf(q), sc=secAt(s,q.n), hd=sc&&sc!==lastSec?`<div class="qsec">${esc(s.sections[sc])}</div>`:''; lastSec=sc;
     return hd+`<div class="q"><div class="qn" style="color:var(--re)">${q.l||q.n}</div><div class="qb"><div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b></div>${inputHTML(q,k,S.answers2[q.n],false)}</div></div>`; }).join('');
   return `<div class="card result"><div class="big">${sm.score}<small>점</small></div>
-    <div class="sb">${sm.total}문항 중 ${sm.ok}개 맞음${sm.skip?` · 안 푼 ${sm.skip}문항 제외`:''}</div>
+    <div class="sb">${sm.total}문항 중 ${sm.ok}개 맞음</div>
     <span class="chip re">틀린 ${L.length}문항, 한 번 더 풀 수 있어요</span>
     <div><button class="linkbtn" data-act="skip">다시 안 풀고 정답 보기</button></div></div>
     <div class="card qs">${rows}</div>`;
 }
-const SKIP='<div class="first">안 풀어서 채점에서 뺐어요</div>';
-const skipChip=n=>n?`<span class="chip">안 품 ${n}</span>`:'';
 function resultView(s,S){
   const sm=summary(s);
   const rows=s.q.map(q=>{ const k=kindOf(q), stt=status(q,S);
     let body='', extra='';
-    if(stt==='skip') body=SKIP;
-    else if(k.t==='self' && S.answers[q.n]===DK){ body=`<div class="first">내 답 <b>모름</b></div>`; extra=`<div class="model"><div class="mh">예시 답안</div>${modelHTML(q)}</div>`; }
-    else if(k.t==='self'){
+    if(k.t==='self'){
       body=inputHTML(q,k,S.answers[q.n],true,null);
       extra = `<div class="model"><div class="mh">예시 답안</div>${modelHTML(q)}</div>
       <div class="selfrow"><span>예시 답안과 비교해 직접 채점</span>
       <button class="sbtn ok ${S.self[q.n]===true?'on':''}" data-self="${q.n}" data-v="1">${ic('check')}맞음</button>
       <button class="sbtn no ${S.self[q.n]===false?'on':''}" data-self="${q.n}" data-v="0">${ic('x')}틀림</button></div>`;
-    } else if(stt==='skip') body=SKIP;
-    else if(stt==='ok') body=inputHTML(q,k,S.answers[q.n],true,true);
+    } else if(stt==='ok') body=inputHTML(q,k,S.answers[q.n],true,true);
     else {
       const tried=answered(k,S.answers2[q.n]), v=tried?S.answers2[q.n]:S.answers[q.n];
       body=`<div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b>${tried?'':' · 다시 안 풂'}</div>`+inputHTML(q,k,v,true,stt==='ok2',stt);
     }
-    const col = stt==='bad'?'var(--bad)':stt==='ok2'?'var(--re)':stt==='skip'?'var(--faint)':'inherit';
+    const col = stt==='bad'?'var(--bad)':stt==='ok2'?'var(--re)':'inherit';
     return secHead(s,q)+`<div class="q"><div class="qn" style="color:${col}">${q.l||q.n}</div><div class="qb">${body}${extra}</div></div>`; }).join('');
   return `<div class="card result"><div class="big">${sm.score}<small>점</small></div>
     <div class="sb">${sm.total}문항 중 ${sm.ok}개 맞음${sm.ok2?` · 다시 풀어서 ${sm.ok2}개 더 맞음`:''}</div>
-    <div class="legend"><span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}${skipChip(sm.skip)}</div>
-    ${sm.skip?`<div><button class="btn sec2" data-act="more" style="margin-top:14px">${ic('pen')}안 푼 ${sm.skip}문항 이어서 풀기</button></div>`:''}
+    <div class="legend"><span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}</div>
     <div class="btns"><button class="btn pri" data-tab="exp">${ic('checkc')}정답과 해설 보기</button><button class="btn sec2" data-act="retry">${ic('redo')}처음부터 다시</button></div></div>
     <div class="card qs">${rows}</div>`;
 }
@@ -632,11 +606,11 @@ function secView(s,S){
   const sm=summary(s), ks=secKeys(s);
   const top=`<div class="card result"><div class="big">${sm.total?sm.score:'-'}<small>${sm.total?'점':''}</small></div>
     <div class="sb">채점한 작품 ${sm.secDone} / ${sm.secAll}${sm.total?` · ${sm.total}문항 중 ${sm.ok}개 맞음`:''}</div>
-    ${sm.total?`<div class="legend"><span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.again?`<span class="chip re">다시 풀기 ${sm.again}</span>`:''}${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}${skipChip(sm.skip)}</div>`:''}
+    ${sm.total?`<div class="legend"><span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.again?`<span class="chip re">다시 풀기 ${sm.again}</span>`:''}${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}</div>`:''}
     <div class="sb" style="margin-top:10px;font-size:13.5px">작품 하나를 다 풀면 그 작품만 채점할 수 있어요.</div>
     ${sm.secDone?`<div><button class="linkbtn" data-act="retry">전체 처음부터 다시</button></div>`:''}</div>`;
   return top+ks.map(k=>{
-    const T=secSt(S,k), Q=secQs(s,k), SS=withT(S,T); let chip='', rows='', foot='';
+    const T=secSt(S,k), Q=secQs(s,k), SS=withPh(S,T.phase); let chip='', rows='', foot='';
     if(!T.phase){
       const n=Q.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
       chip=n?'<span class="chip acc">푸는 중</span>':'<span class="chip">안 품</span>';
@@ -648,56 +622,45 @@ function secView(s,S){
       rows=Q.map(q=>{ const k2=kindOf(q);
         if(!T.wrong1.includes(q.n)) return k2.t==='self'
           ? `<div class="q"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,k2,S.answers[q.n],true,null)}<div class="first">서술형 · 다시 풀기가 끝나면 직접 채점해요</div></div></div>`
-          : resultRow(q,withT(S,{...T,phase:'done'}));
+          : `<div class="q"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,k2,S.answers[q.n],true,true)}</div></div>`;
         return `<div class="q"><div class="qn" style="color:var(--re)">${q.l||q.n}</div><div class="qb"><div class="first">1차 답 <b>${esc(userAnsText(k2,S.answers[q.n]))}</b></div>${inputHTML(q,k2,S.answers2[q.n],false)}</div></div>`; }).join('');
       foot=`<div class="cnt" data-secnt="${k}"><b>${n}</b> / ${L.length} 입력</div><button class="linkbtn" data-skipsec="${k}">정답 보기</button><button class="btn pri" data-g2sec="${k}">${ic('check')}다시 제출</button>`;
-    } else if(T.phase==='more'){
-      const L=Q.filter(q=>T.skip.includes(q.n)), n=L.filter(q=>answered(kindOf(q),S.answers[q.n])).length;
-      chip=`<span class="chip acc">이어서 푸는 중</span>`;
-      rows=Q.map(q=>T.skip.includes(q.n) ? `<div class="q"><div class="qn">${q.l||q.n}</div><div class="qb">${inputHTML(q,kindOf(q),S.answers[q.n],false)}</div></div>` : resultRow(q,withT(S,{...T,phase:'done'}))).join('');
-      foot=`<div class="cnt" data-secnt="${k}"><b>${n}</b> / ${L.length} 입력</div><button class="linkbtn" data-morecancel="${k}">그만두기</button><button class="btn pri" data-gmore="${k}">${ic('check')}이어서 채점</button>`;
     } else {
       const c=secSummary(s,S,k);
       chip=`<span class="chip ${c.bad?'bad':'ok'}">${c.ok}/${c.total} 맞음</span>`;
       rows=Q.map(q=>resultRow(q,SS)).join('');
-      foot=`${c.skip?`<button class="btn sec2" data-moresec="${k}">${ic('pen')}안 푼 ${c.skip}문항 이어서 풀기</button>`:''}<button class="btn sec2" data-exsec="${k}">${ic('checkc')}해설 보기</button><button class="btn sec2" data-resetsec="${k}">${ic('redo')}이 작품 다시 풀기</button>`;
+      foot=`<button class="btn sec2" data-exsec="${k}">${ic('checkc')}해설 보기</button><button class="btn sec2" data-resetsec="${k}">${ic('redo')}이 작품 다시 풀기</button>`;
     }
     return `<div class="card qs scard" id="sec-${k}"><div class="shd"><div class="t">${esc(s.sections[k])}</div>${chip}</div>${rows}<div class="sfoot">${foot}</div></div>`;
   }).join('');
 }
 function resultRow(q,S){
   const k=kindOf(q), stt=status(q,S); let body='', extra='';
-  if(stt==='skip') body=SKIP;
-  else if(k.t==='self' && S.answers[q.n]===DK){ body=`<div class="first">내 답 <b>모름</b></div>`; extra=`<div class="model"><div class="mh">예시 답안</div>${modelHTML(q)}</div>`; }
-  else if(k.t==='self'){
+  if(k.t==='self'){
     body=inputHTML(q,k,S.answers[q.n],true,null);
     extra = `<div class="model"><div class="mh">예시 답안</div>${modelHTML(q)}</div>
     <div class="selfrow"><span>예시 답안과 비교해 직접 채점</span>
     <button class="sbtn ok ${S.self[q.n]===true?'on':''}" data-self="${q.n}" data-v="1">${ic('check')}맞음</button>
     <button class="sbtn no ${S.self[q.n]===false?'on':''}" data-self="${q.n}" data-v="0">${ic('x')}틀림</button></div>`;
-  } else if(stt==='skip') body=SKIP;
-  else if(stt==='ok') body=inputHTML(q,k,S.answers[q.n],true,true);
+  } else if(stt==='ok') body=inputHTML(q,k,S.answers[q.n],true,true);
   else {
     const tried=answered(k,S.answers2[q.n]), v=tried?S.answers2[q.n]:S.answers[q.n];
     body=`<div class="first">1차 답 <b>${esc(userAnsText(k,S.answers[q.n]))}</b>${tried?'':' · 다시 안 풂'}</div>`+inputHTML(q,k,v,true,stt==='ok2',stt);
   }
-  const col = stt==='bad'?'var(--bad)':stt==='ok2'?'var(--re)':stt==='skip'?'var(--faint)':'inherit';
+  const col = stt==='bad'?'var(--bad)':stt==='ok2'?'var(--re)':'inherit';
   return `<div class="q"><div class="qn" style="color:${col}">${q.l||q.n}</div><div class="qb">${body}${extra}</div></div>`;
 }
 function userAnsText(k,v){
-  if(v===DK) return '모름';
   if(!answered(k,v)) return '안 씀';
   if(k.t==='choice'||k.t==='set') return v.map(x=>k.circ?CIR[x-1]:x).join(', ');
   if(k.t==='ox') return k.parts.map(([n])=>`(${n}) ${(v||{})[n]||'-'}`).join(' ');
   if(k.t==='blanks') return k.parts.map(([l],i)=>`${l} ${(v||[])[i]||'-'}`).join(' ');
   return v;
 }
-const HIDDEN=q=>`<div class="card ex"><div class="exh"><span class="n">${q.l||q.n}.</span><span class="chip">안 품</span></div><div class="hid">${ic('lock')}안 푼 문제라 정답을 가렸어요</div></div>`;
 function expCard(q,S){
     const k=kindOf(q), stt=status(q,S);
-    if(stt==='skip') return HIDDEN(q);
-    const chip = {ok:'<span class="chip ok">맞음</span>',ok2:'<span class="chip re">다시 맞음</span>',bad:'<span class="chip bad">틀림</span>',pend:'<span class="chip acc">자기 채점 전</span>',skip:'<span class="chip">안 품</span>'}[stt];
-    const mine = k.t==='self'||stt==='ok'||stt==='skip' ? '' : `<div class="mine" style="color:${stt==='ok2'?'var(--re)':'var(--bad)'}">1차 답: ${esc(userAnsText(k,S.answers[q.n]))}${answered(k,S.answers2[q.n])?` · 2차 답: ${esc(userAnsText(k,S.answers2[q.n]))}`:''}</div>`;
+    const chip = {ok:'<span class="chip ok">맞음</span>',ok2:'<span class="chip re">다시 맞음</span>',bad:'<span class="chip bad">틀림</span>',pend:'<span class="chip acc">자기 채점 전</span>'}[stt];
+    const mine = k.t==='self'||stt==='ok' ? '' : `<div class="mine" style="color:${stt==='ok2'?'var(--re)':'var(--bad)'}">1차 답: ${esc(userAnsText(k,S.answers[q.n]))}${answered(k,S.answers2[q.n])?` · 2차 답: ${esc(userAnsText(k,S.answers2[q.n]))}`:''}</div>`;
     return `<div class="card ex ${stt==='bad'?'bad':stt==='ok2'?'re':''}"><div class="exh"><span class="n">${q.l||q.n}.</span>${k.t==='self'?'<span class="chip acc">서술형</span>':`<span style="font-size:13px;color:var(--sub);font-weight:700">[정답]</span><span class="a">${esc(q.a)}</span>`}${chip}</div>
       ${mine}
       ${q.exp?`<div style="margin-top:8px">${k.t==='self'?'':'<span style="font-size:13px;color:var(--sub);font-weight:700">[해설]</span>'}${modelHTML(q)}</div>`:''}</div>`;
@@ -705,7 +668,7 @@ function expCard(q,S){
 function expSecView(s,S){
   return `<div class="note">채점한 작품만 해설이 열려요. 다시 맞은 문제는 주황, 틀린 문제는 빨강이에요.</div>`+secKeys(s).map(k=>{
     const T=secSt(S,k);
-    return `<div class="sec" id="exsec-${k}">${esc(s.sections[k])}</div>`+(T.phase==='done'||T.phase==='more' ? secQs(s,k).map(q=>expCard(q,withT(S,{...T,phase:'done'}))).join('')
+    return `<div class="sec" id="exsec-${k}">${esc(s.sections[k])}</div>`+(T.phase==='done' ? secQs(s,k).map(q=>expCard(q,withPh(S,'done'))).join('')
       : `<div class="card slock">${ic('lock')}${T.phase==='retry'?'틀린 문제를 한 번 더 풀면 해설이 열려요.':'이 작품을 채점하면 해설이 열려요.'}</div>`);
   }).join('') + pdfBtn(s, secKeys(s).every(k=>secSt(S,k).phase==='done'));
 }
@@ -713,13 +676,12 @@ function expView(s,S){
   const sm=summary(s);
   return `<div class="note">내 점수 ${sm.score}점 · 다시 맞은 문제는 주황, 틀린 문제는 빨강이에요.</div>` + s.q.map(q=>{
     const k=kindOf(q), stt=status(q,S);
-    if(stt==='skip') return (s.sections&&s.sections[q.n]?`<div class="sec">${esc(s.sections[q.n])}</div>`:'')+HIDDEN(q);
-    const chip = {ok:'<span class="chip ok">맞음</span>',ok2:'<span class="chip re">다시 맞음</span>',bad:'<span class="chip bad">틀림</span>',pend:'<span class="chip acc">자기 채점 전</span>',skip:'<span class="chip">안 품</span>'}[stt];
-    const mine = k.t==='self'||stt==='ok'||stt==='skip' ? '' : `<div class="mine" style="color:${stt==='ok2'?'var(--re)':'var(--bad)'}">1차 답: ${esc(userAnsText(k,S.answers[q.n]))}${answered(k,S.answers2[q.n])?` · 2차 답: ${esc(userAnsText(k,S.answers2[q.n]))}`:''}</div>`;
+    const chip = {ok:'<span class="chip ok">맞음</span>',ok2:'<span class="chip re">다시 맞음</span>',bad:'<span class="chip bad">틀림</span>',pend:'<span class="chip acc">자기 채점 전</span>'}[stt];
+    const mine = k.t==='self'||stt==='ok' ? '' : `<div class="mine" style="color:${stt==='ok2'?'var(--re)':'var(--bad)'}">1차 답: ${esc(userAnsText(k,S.answers[q.n]))}${answered(k,S.answers2[q.n])?` · 2차 답: ${esc(userAnsText(k,S.answers2[q.n]))}`:''}</div>`;
     return (s.sections&&s.sections[q.n]?`<div class="sec">${esc(s.sections[q.n])}</div>`:'')+`<div class="card ex ${stt==='bad'?'bad':stt==='ok2'?'re':''}"><div class="exh"><span class="n">${q.l||q.n}.</span>${k.t==='self'?'<span class="chip acc">서술형</span>':`<span style="font-size:13px;color:var(--sub);font-weight:700">[정답]</span><span class="a">${esc(q.a)}</span>`}${chip}</div>
       ${mine}
       ${q.exp?`<div style="margin-top:8px">${k.t==='self'?'':'<span style="font-size:13px;color:var(--sub);font-weight:700">[해설]</span>'}${modelHTML(q)}</div>`:''}</div>`;
-  }).join('') + pdfBtn(s,!sm.skip);
+  }).join('') + pdfBtn(s,true);
 }
 function pdfBtn(s,open){
   if(!s.pdf) return '';
@@ -766,8 +728,7 @@ function bind(){
   if(view.name!=='set') return;
   const s=curSet(), S=st(s.id);
   if((view.tab||'mine')==='prob') probView();
-  if((view.tab||'mine')==='mine' && S.phase!=='done' && !s.sections){ document.body.insertAdjacentHTML('beforeend', solveBar(s,S)); const b1=$('.bar [data-act="submit"]'), b2=$('.bar [data-act="submit2"]'), b3=$('.bar [data-act="submit3"]'), b4=$('.bar [data-act="morecancel"]'); if(b1) b1.onclick=()=>submit(s); if(b2) b2.onclick=()=>submit2(s); if(b3) b3.onclick=()=>submit3(s); if(b4) b4.onclick=()=>{ moreList(s,S).forEach(q=>delete S.answers[q.n]); S.phase='done'; save(s.id); render(); window.scrollTo({top:0}); }; }
-  act('more',()=>{ S.phase='more'; save(s.id); render(); window.scrollTo({top:0}); });
+  if((view.tab||'mine')==='mine' && S.phase!=='done' && !s.sections){ document.body.insertAdjacentHTML('beforeend', solveBar(s,S)); const b1=$('.bar [data-act="submit"]'), b2=$('.bar [data-act="submit2"]'); if(b1) b1.onclick=()=>submit(s); if(b2) b2.onclick=()=>submit2(s); }
   act('retry',()=>confirmSheet('처음부터 다시 풀까요?','지금 입력한 답과 점수가 지워지고 처음부터 다시 풀어요.','다시 풀기',()=>{ store.sets[s.id]=blank(); save(s.id); render(); window.scrollTo({top:0}); }));
   act('skip',()=>confirmSheet('다시 안 풀고 정답을 볼까요?','남은 문제는 틀린 것으로 처리돼요.','정답 보기',()=>{ S.phase='done'; save(s.id); render(); window.scrollTo({top:0}); }));
   const A = S.phase==='retry' ? S.answers2 : S.answers;
@@ -775,20 +736,11 @@ function bind(){
     const keep=k=>{ render(); const el=document.getElementById('sec-'+k); if(el) window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-12}); };
     const setT=(k,T)=>{ S.sec=S.sec||{}; S.sec[k]=T; S.submitted=Object.keys(S.sec).length>0; S.submittedAt=Date.now(); save(s.id); };
     app.querySelectorAll('[data-gsec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.gsec, Q=secQs(s,k);
-      const sk=Q.filter(q=>!answered(kindOf(q),S.answers[q.n])).map(q=>q.n);
-      if(sk.length===Q.length) return toast('한 문제 이상 풀고 채점해 주세요');
+      const left=Q.filter(q=>{ const kk=kindOf(q); return kk.t!=='self' && !answered(kk,S.answers[q.n]); }).length;
       const doit=()=>{ Q.forEach(q=>delete S.answers2[q.n]);
-        const w=Q.filter(q=>{ const kk=kindOf(q); return kk.t!=='self' && !sk.includes(q.n) && !grade(q,kk,S.answers[q.n],S); }).map(q=>q.n);
-        setT(k,{phase:w.length?'retry':'done',wrong1:w,skip:sk,at:Date.now()}); keep(k); };
-      if(sk.length) confirmSheet(`${Q.length-sk.length}문항만 채점할까요?`,`안 푼 ${sk.length}문항은 점수에서 빼고, 푼 문제만 채점해요.`,'채점하기',doit); else doit(); });
-    app.querySelectorAll('[data-moresec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.moresec; setT(k,{...secSt(S,k),phase:'more'}); keep(k); });
-    app.querySelectorAll('[data-morecancel]').forEach(b=>b.onclick=()=>{ const k=b.dataset.morecancel, T=secSt(S,k); T.skip.forEach(n=>delete S.answers[n]); setT(k,{...T,phase:'done'}); keep(k); });
-    app.querySelectorAll('[data-gmore]').forEach(b=>b.onclick=()=>{ const k=b.dataset.gmore, T=secSt(S,k), L=secQs(s,k).filter(q=>T.skip.includes(q.n));
-      const sk=L.filter(q=>!answered(kindOf(q),S.answers[q.n])).map(q=>q.n);
-      if(sk.length===L.length) return toast('한 문제 이상 풀고 채점해 주세요');
-      const doit=()=>{ const w=L.filter(q=>{ const kk=kindOf(q); return kk.t!=='self' && !sk.includes(q.n) && !grade(q,kk,S.answers[q.n],S); }).map(q=>q.n);
-        setT(k,{phase:w.length?'retry':'done',wrong1:w,skip:sk,at:Date.now()}); keep(k); };
-      if(sk.length) confirmSheet(`${L.length-sk.length}문항만 채점할까요?`,`안 푼 ${sk.length}문항은 나중에 또 이어서 풀 수 있어요.`,'채점하기',doit); else doit(); });
+        const w=Q.filter(q=>{ const kk=kindOf(q); return kk.t!=='self' && !grade(q,kk,S.answers[q.n],S); }).map(q=>q.n);
+        setT(k,{phase:w.length?'retry':'done',wrong1:w,at:Date.now()}); keep(k); };
+      if(left) confirmSheet(`아직 ${left}문항이 비어 있어요`,'빈 문항은 틀린 것으로 채점돼요. 그래도 채점할까요?','채점하기',doit); else doit(); });
     app.querySelectorAll('[data-g2sec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.g2sec, T=secSt(S,k);
       const left=secQs(s,k).filter(q=>T.wrong1.includes(q.n)&&!answered(kindOf(q),S.answers2[q.n])).length;
       const doit=()=>{ setT(k,{...T,phase:'done'}); keep(k); };
@@ -801,17 +753,10 @@ function bind(){
   }
   const ansOf=n=>{ if(!s.sections) return A; return secSt(S,secAt(s,+n)).phase==='retry'?S.answers2:S.answers; };
   const updCnt=n=>{ if(!s.sections) return updBar(s,S); const k=secAt(s,+n), T=secSt(S,k), el=app.querySelector(`[data-secnt="${k}"]`); if(!el) return;
-    const Q=T.phase==='retry'?secQs(s,k).filter(q=>T.wrong1.includes(q.n)):T.phase==='more'?secQs(s,k).filter(q=>T.skip.includes(q.n)):secQs(s,k), AA=T.phase==='retry'?S.answers2:S.answers;
+    const Q=T.phase==='retry'?secQs(s,k).filter(q=>T.wrong1.includes(q.n)):secQs(s,k), AA=T.phase==='retry'?S.answers2:S.answers;
     el.innerHTML=`<b>${Q.filter(q=>answered(kindOf(q),AA[q.n])).length}</b> / ${Q.length} 입력`; };
-  const dkOff=n=>{ const d=app.querySelector(`[data-dk="${n}"]`); if(d) d.classList.remove('on'); };
-  app.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{ const n=b.dataset.dk, A=ansOf(n);
-    if(A[n]===DK) delete A[n]; else A[n]=DK; save(s.id);
-    const qb=b.closest('.qb'), q=s.q.find(x=>x.n==n);
-    qb.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); qb.querySelectorAll('input.field,textarea.field').forEach(x=>x.value='');
-    b.classList.toggle('on', A[n]===DK); updCnt(n); });
   app.querySelectorAll('.opt[data-q]:not([disabled])').forEach(b=>b.onclick=()=>{
     const q=s.q.find(x=>x.n==b.dataset.q), k=kindOf(q), o=b.dataset.o, A=ansOf(q.n);
-    if(A[q.n]===DK){ delete A[q.n]; dkOff(q.n); }
     if(b.dataset.ox){ const m=A[q.n]||{}; if(m[b.dataset.ox]===o) delete m[b.dataset.ox]; else m[b.dataset.ox]=o; A[q.n]=m;
       b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel', m[b.dataset.ox]===x.dataset.o)); }
     else {
@@ -827,7 +772,6 @@ function bind(){
   });
   app.querySelectorAll('input.field[data-q],textarea.field[data-q]').forEach(inp=>inp.oninput=()=>{
     const n=inp.dataset.q, A=ansOf(n);
-    if(A[n]===DK){ delete A[n]; dkOff(n); }
     if(inp.dataset.bi!==undefined){ const a=(A[n]||[]).slice(); a[+inp.dataset.bi]=inp.value; A[n]=a; }
     else A[n]=inp.value;
     save(s.id); updCnt(n);
@@ -836,27 +780,18 @@ function bind(){
     if(s.sections){ const y=window.scrollY; render(); window.scrollTo({top:y}); return; }
     b.parentElement.querySelectorAll('.sbtn').forEach(x=>x.classList.toggle('on', S.self[n]===(x.dataset.v==='1')));
     const sm=summary(s); $('.big').innerHTML=`${sm.score}<small>점</small>`; $('.result .sb').textContent=`${sm.total}문항 중 ${sm.ok}개 맞음${sm.ok2?` · 다시 풀어서 ${sm.ok2}개 더 맞음`:''}`;
-    $('.legend').innerHTML=`<span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}${skipChip(sm.skip)}`;
+    $('.legend').innerHTML=`<span class="chip ok">맞음 ${sm.ok}</span><span class="chip re">다시 맞음 ${sm.ok2}</span><span class="chip bad">틀림 ${sm.bad}</span>${sm.pend?`<span class="chip acc">자기 채점 전 ${sm.pend}</span>`:''}`;
     const qn=b.closest('.q').querySelector('.qn'); qn.style.color = S.self[n]===false?'var(--bad)':'inherit'; });
 }
 function updBar(s,S){ const c=$('.bar .cnt'); if(!c) return;
-  if(S.phase==='more'){ const L=moreList(s,S); c.innerHTML=`<b>${L.filter(q=>answered(kindOf(q),S.answers[q.n])).length}</b> / ${L.length} 입력`; }
-  else if(S.phase==='retry'){ const L=retryList(s,S); c.innerHTML=`<b>${L.filter(q=>answered(kindOf(q),S.answers2[q.n])).length}</b> / ${L.length} 입력`; }
+  if(S.phase==='retry'){ const L=retryList(s,S); c.innerHTML=`<b>${L.filter(q=>answered(kindOf(q),S.answers2[q.n])).length}</b> / ${L.length} 입력`; }
   else c.innerHTML=`<b>${s.q.filter(q=>answered(kindOf(q),S.answers[q.n])).length}</b> / ${s.q.length} 입력`; }
 function submit(s){
-  const S=st(s.id); const sk=s.q.filter(q=>!answered(kindOf(q),S.answers[q.n])).map(q=>q.n);
-  if(sk.length===s.q.length) return toast('한 문제 이상 풀고 채점해 주세요');
-  const doit=()=>{ S.submitted=true; S.submittedAt=Date.now(); S.answers2={}; S.skip=sk;
-    S.wrong1=s.q.filter(q=>{ const k=kindOf(q); return k.t!=='self' && !sk.includes(q.n) && !grade(q,k,S.answers[q.n],S); }).map(q=>q.n);
+  const S=st(s.id); const left=s.q.filter(q=>{ const k=kindOf(q); return k.t!=='self' && !answered(k,S.answers[q.n]); }).length;
+  const doit=()=>{ S.submitted=true; S.submittedAt=Date.now(); S.answers2={};
+    S.wrong1=s.q.filter(q=>{ const k=kindOf(q); return k.t!=='self' && !grade(q,k,S.answers[q.n],S); }).map(q=>q.n);
     S.phase=S.wrong1.length?'retry':'done'; save(s.id); view.tab='mine'; render(); window.scrollTo({top:0}); };
-  if(sk.length) confirmSheet(`${s.q.length-sk.length}문항만 채점할까요?`,`안 푼 ${sk.length}문항은 점수에서 빼고, 푼 문제만 채점해요.`,'채점하기',doit); else doit();
-}
-function submit3(s){
-  const S=st(s.id), L=moreList(s,S), sk=L.filter(q=>!answered(kindOf(q),S.answers[q.n])).map(q=>q.n);
-  if(sk.length===L.length) return toast('한 문제 이상 풀고 채점해 주세요');
-  const doit=()=>{ const w=L.filter(q=>{ const k=kindOf(q); return k.t!=='self' && !sk.includes(q.n) && !grade(q,k,S.answers[q.n],S); }).map(q=>q.n);
-    S.skip=sk; S.wrong1=w; S.phase=w.length?'retry':'done'; S.submittedAt=Date.now(); save(s.id); render(); window.scrollTo({top:0}); };
-  if(sk.length) confirmSheet(`${L.length-sk.length}문항만 채점할까요?`,`안 푼 ${sk.length}문항은 나중에 또 이어서 풀 수 있어요.`,'채점하기',doit); else doit();
+  if(left) confirmSheet(`아직 ${left}문항이 비어 있어요`,'빈 문항은 틀린 것으로 채점돼요. 그래도 제출할까요?','제출하기',doit); else doit();
 }
 function submit2(s){
   const S=st(s.id); const left=retryList(s,S).filter(q=>!answered(kindOf(q),S.answers2[q.n])).length;
